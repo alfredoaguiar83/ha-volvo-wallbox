@@ -43,6 +43,7 @@ class ChargingSession:
     start: datetime
     end: datetime | None
     charged_energy: float
+    """Energy charged during the session, in kWh."""
     connector_id: int | None
 
     @classmethod
@@ -57,7 +58,7 @@ class ChargingSession:
             end=dt_util.parse_datetime(end_raw, raise_on_error=True)
             if end_raw
             else None,
-            charged_energy=float(data["chargedEnergy"]),
+            charged_energy=float(data["chargedEnergy"]) / 1000,
             connector_id=data.get("connectorId"),
         )
 

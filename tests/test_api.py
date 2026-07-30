@@ -48,7 +48,7 @@ async def test_get_wallbox_state(
 async def test_get_charging_sessions(
     hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """Sessions are parsed into ChargingSession models."""
+    """Sessions are parsed into ChargingSession models; chargedEnergy (Wh) becomes kWh."""
     aioclient_mock.get(
         f"{API_BASE_URL}/wallbox/{WALLBOX_ID}/chargingsessions",
         json=[
@@ -58,7 +58,7 @@ async def test_get_charging_sessions(
                 "idToken": "rfid-1",
                 "start": "2026-07-12T08:00:00Z",
                 "end": "2026-07-12T09:30:00Z",
-                "chargedEnergy": 7.5,
+                "chargedEnergy": 7500,
                 "connectorId": 1,
             },
             {
@@ -67,7 +67,7 @@ async def test_get_charging_sessions(
                 "idToken": "rfid-1",
                 "start": "2026-07-12T10:00:00Z",
                 "end": None,
-                "chargedEnergy": 1.2,
+                "chargedEnergy": 1200,
                 "connectorId": None,
             },
         ],

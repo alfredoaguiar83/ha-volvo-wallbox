@@ -28,6 +28,14 @@ whole-branch code review; the full review history lived in the (git-ignored)
 - ~~Charging-state enum~~ — resolved 2026-07-18: live data showed
   `GET /wallbox/{id}` returns the wallbox identity, not a state; the sensor
   is now a derived ENUM (`charging`/`idle` from open-session presence).
+- ~~`chargedEnergy` unit bug~~ — resolved 2026-07-30: live data showed a
+  totals sensor reading 279,776.00 kWh instead of 279.776; the API returns
+  Wh, not kWh as the earlier "confirmed plausible" note assumed.
+  `ChargingSession.from_json` now divides by 1000 (all downstream sensors
+  and the `get_charging_sessions` service response consume the corrected
+  value with no further change). Every user upgrading past this fix will
+  see all energy sensors and Energy-dashboard history drop by 1000x — worth
+  a callout in the next release notes.
 - **OAuth grant duration** — if periodic re-login prompts appear on a
   published app, document the observed cadence in the README.
 - **Charging power sensor?** — with per-poll session energy deltas, an

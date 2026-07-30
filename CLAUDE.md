@@ -90,7 +90,14 @@ entity-description-based platforms.
   entry instead); only the API key should be reconfigurable.
 - Transient Volvo API errors make entities unavailable for one poll cycle
   (~1 min) and recover on the next — expected coordinator behavior, not a bug.
-- `chargedEnergy` is treated as kWh (confirmed plausible against live data).
+- `chargedEnergy` from the API is in **Wh**, not kWh as first assumed — confirmed
+  2026-07-30 by a live totals sensor reading 279,776.00 kWh (should have been
+  279.776). `ChargingSession.from_json` in `api.py` divides by 1000; every other
+  layer (coordinator derivations, sensors, `services.py` session responses)
+  consumes the already-converted kWh value and needed no changes. Tests that
+  build `ChargingSession` directly (conftest, test_coordinator, test_sensor)
+  pass kWh values and bypass `from_json`, so only `test_api.py`'s raw JSON
+  fixtures needed updating to Wh-scale numbers.
 - Amp limits are write-only (no read-back) → numbers are optimistic.
 - Rate limits: 10,000 requests/day per application (60 s polling ≈ 2,900/day).
 - The owner's Volvo application is PUBLISHED (client ID permanent; the
