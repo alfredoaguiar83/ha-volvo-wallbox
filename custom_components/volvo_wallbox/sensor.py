@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -26,6 +27,7 @@ class VolvoWallboxSensorDescription(SensorEntityDescription):
     """Describes a Volvo Wallbox sensor."""
 
     value_fn: Callable[[WallboxData], StateType | datetime]
+    extra_attributes_fn: Callable[[WallboxData], dict[str, Any]] | None = None
 
 
 SENSOR_DESCRIPTIONS: tuple[VolvoWallboxSensorDescription, ...] = (
@@ -71,6 +73,15 @@ SENSOR_DESCRIPTIONS: tuple[VolvoWallboxSensorDescription, ...] = (
         value_fn=lambda data: data.last_session.charged_energy
         if data.last_session
         else None,
+        # start/end/transaction_id ride along as attributes so a single state
+        # change (and thus a single InfluxDB point) captures a whole session.
+        extra_attributes_fn=lambda data: {
+            "transaction_id": data.last_session.transaction_id,
+            "start": data.last_session.start.isoformat(),
+            "end": data.last_session.end.isoformat(),
+        }
+        if data.last_session
+        else {},
     ),
     VolvoWallboxSensorDescription(
         key="last_session_start",
@@ -118,3 +129,10 @@ class VolvoWallboxSensor(VolvoWallboxEntity, SensorEntity):
     def native_value(self) -> StateType | datetime:
         """Return the sensor value."""
         return self.entity_description.value_fn(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return additional state attributes."""
+        if self.entity_description.extra_attributes_fn is None:
+            return None
+        return self.entity_description.extra_attributes_fn(self.coordinator.data)

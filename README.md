@@ -26,7 +26,7 @@ ID) with the following entities and services.
 | `sensor.volvo_wallbox_energy_today` | Energy charged today (kWh, local-day boundary) — usable in the Energy dashboard |
 | `sensor.volvo_wallbox_energy_this_month` | Energy charged this month (kWh) — usable in the Energy dashboard |
 | `sensor.volvo_wallbox_energy_this_year` | Energy charged this year (kWh) — usable in the Energy dashboard |
-| `sensor.volvo_wallbox_last_session_energy` | Energy of the last completed session (kWh) |
+| `sensor.volvo_wallbox_last_session_energy` | Energy of the last completed session (kWh); carries `transaction_id`, `start`, and `end` as attributes so one state change fully describes the session — handy for exporting a per-session point to InfluxDB/Grafana |
 | `sensor.volvo_wallbox_last_session_start` | Start of the last completed session (timestamp, diagnostic) |
 | `sensor.volvo_wallbox_last_session_end` | End of the last completed session (timestamp, diagnostic) |
 

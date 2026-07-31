@@ -62,6 +62,41 @@ async def test_sensor_states(
 
 @pytest.mark.freeze_time("2026-07-12 12:00:00+00:00")
 @pytest.mark.usefixtures("setup_integration")
+async def test_last_session_energy_attributes(hass: HomeAssistant) -> None:
+    """last_session_energy bundles start/end/transaction_id for InfluxDB export."""
+    state = hass.states.get("sensor.volvo_wallbox_last_session_energy")
+    assert state is not None
+    assert state.attributes["transaction_id"] == "tx-2"
+    assert state.attributes["start"] == "2026-07-12T06:00:00+00:00"
+    assert state.attributes["end"] == "2026-07-12T07:00:00+00:00"
+
+
+@pytest.mark.freeze_time("2026-07-12 12:00:00+00:00")
+@pytest.mark.usefixtures("setup_integration")
+async def test_last_session_energy_attributes_no_sessions(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> None:
+    """No completed session means no session attributes are published."""
+    coordinator = mock_config_entry.runtime_data
+    coordinator.async_set_updated_data(
+        WallboxData(
+            state="idle",
+            sessions=[],
+            current_session=None,
+            last_session=None,
+            energy_today=0.0,
+            energy_this_month=0.0,
+            energy_this_year=0.0,
+        )
+    )
+    await hass.async_block_till_done()
+    state = hass.states.get("sensor.volvo_wallbox_last_session_energy")
+    assert state is not None
+    assert "transaction_id" not in state.attributes
+
+
+@pytest.mark.freeze_time("2026-07-12 12:00:00+00:00")
+@pytest.mark.usefixtures("setup_integration")
 @pytest.mark.parametrize(
     ("entity_id", "expected_state"),
     [
