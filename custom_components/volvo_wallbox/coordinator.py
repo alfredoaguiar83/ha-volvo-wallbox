@@ -55,9 +55,17 @@ def find_last_completed_session(
     return max(completed, key=lambda s: s.end, default=None)
 
 
-def energy_since(sessions: list[ChargingSession], cutoff: datetime) -> float:
-    """Sum charged energy of sessions starting at or after the cutoff."""
-    return sum(s.charged_energy for s in sessions if s.start >= cutoff)
+def energy_since(
+    sessions: list[ChargingSession], cutoff: datetime, now: datetime
+) -> float:
+    """Sum charged energy of sessions ending (or still open) at/after the cutoff.
+
+    Filtering by end rather than start matters because chargedEnergy is only
+    finalized when a session closes: a session spanning a period boundary
+    (e.g. starting the night before) must count toward the period it ends
+    in, or its energy is never attributed to any period at all.
+    """
+    return sum(s.charged_energy for s in sessions if (s.end or now) >= cutoff)
 
 
 class WallboxCoordinator(DataUpdateCoordinator[WallboxData]):
@@ -108,7 +116,7 @@ class WallboxCoordinator(DataUpdateCoordinator[WallboxData]):
             sessions=sessions,
             current_session=current_session,
             last_session=find_last_completed_session(sessions),
-            energy_today=energy_since(sessions, today_start),
-            energy_this_month=energy_since(sessions, month_start),
-            energy_this_year=energy_since(sessions, year_start),
+            energy_today=energy_since(sessions, today_start, now),
+            energy_this_month=energy_since(sessions, month_start, now),
+            energy_this_year=energy_since(sessions, year_start, now),
         )

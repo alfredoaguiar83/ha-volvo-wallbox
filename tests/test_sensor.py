@@ -31,9 +31,10 @@ def _sensor_only_platform() -> Generator[None]:
             "sensor.volvo_wallbox_current_session_energy", "2.5", id="current"
         ),
         # "today" starts at local midnight; the test hass defaults to
-        # US/Pacific, so the 06:00 UTC session falls on the Pacific-local
-        # previous day and only the 09:00 UTC session (2.5 kWh) counts.
-        pytest.param("sensor.volvo_wallbox_energy_today", "2.5", id="today"),
+        # US/Pacific, so the 06:00-07:00 UTC session ends exactly at
+        # Pacific-local midnight and counts toward today (attributed by
+        # end, not start) alongside the 09:00 UTC open session: 5.5 + 2.5.
+        pytest.param("sensor.volvo_wallbox_energy_today", "8.0", id="today"),
         pytest.param("sensor.volvo_wallbox_energy_this_month", "18.0", id="month"),
         pytest.param("sensor.volvo_wallbox_energy_this_year", "18.0", id="year"),
         pytest.param(

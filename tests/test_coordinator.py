@@ -52,6 +52,8 @@ SESSIONS = [
     _session(datetime(2026, 7, 12, 9, 0, tzinfo=UTC), None, 2.5),
 ]
 
+NOW = datetime(2026, 7, 12, 12, 0, tzinfo=UTC)
+
 
 def test_find_current_session() -> None:
     """The open session (no end) is the current one."""
@@ -66,11 +68,44 @@ def test_find_last_completed_session() -> None:
 
 
 def test_energy_since() -> None:
-    """Only sessions starting at/after the cutoff are summed."""
+    """Sessions ending (or still open) at/after the cutoff are summed."""
     cutoff = datetime(2026, 7, 12, 0, 0, tzinfo=UTC)
-    assert energy_since(SESSIONS, cutoff) == 8.0
+    assert energy_since(SESSIONS, cutoff, NOW) == 8.0
     month_start = datetime(2026, 7, 1, 0, 0, tzinfo=UTC)
-    assert energy_since(SESSIONS, month_start) == 18.0
+    assert energy_since(SESSIONS, month_start, NOW) == 18.0
+
+
+@pytest.mark.parametrize(
+    ("session", "expected"),
+    [
+        pytest.param(
+            _session(
+                datetime(2026, 7, 11, 23, 50, tzinfo=UTC),
+                datetime(2026, 7, 12, 0, 10, tzinfo=UTC),
+                3.71,
+            ),
+            3.71,
+            id="closed_session_spanning_cutoff",
+        ),
+        pytest.param(
+            _session(datetime(2026, 7, 11, 23, 50, tzinfo=UTC), None, 3.71),
+            3.71,
+            id="open_session_started_before_cutoff",
+        ),
+    ],
+)
+def test_energy_since_counts_session_spanning_the_cutoff(
+    session: ChargingSession, expected: float
+) -> None:
+    """A session starting before the cutoff still counts if it ends, or is still open, after it.
+
+    Regression test: chargedEnergy is only known once a session closes, so
+    filtering by start alone (the pre-fix behavior) silently dropped a
+    session's energy from every period if it started the day/month/year
+    before the one it finished in.
+    """
+    cutoff = datetime(2026, 7, 12, 0, 0, tzinfo=UTC)
+    assert energy_since([session], cutoff, NOW) == expected
 
 
 @pytest.fixture

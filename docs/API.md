@@ -40,8 +40,19 @@ else is on-demand.
 
 Derived values (`coordinator.py`): `find_current_session` (open session),
 `find_last_completed_session` (latest `end`), `energy_since(sessions,
-cutoff)` (sum of `charged_energy` for sessions starting at/after cutoff —
-powers today/month/year totals).
+cutoff, now)` (sum of `charged_energy` for sessions ending — or, if still
+open, as of `now` — at/after cutoff; powers today/month/year totals).
+
+**Attribute by `end`, never by `start`.** `chargedEnergy` is only known once
+a session closes (see the identity/state note above — Volvo doesn't push
+partial energy for an open session either). A session that starts the
+day/month/year before it ends must be attributed to the period it *ends*
+in, or its energy silently disappears from every period — confirmed live
+2026-08-01: a 3.71 kWh overnight session vanished from `energy_today`
+entirely (not counted for either the day it started or the day it ended)
+because the original `energy_since` filtered by `start`. Fixed by filtering
+on `s.end or now` instead; see `test_energy_since_counts_session_spanning_the_cutoff`
+in `tests/test_coordinator.py` for the regression case.
 
 `sensor.volvo_wallbox_last_session_energy` additionally exposes
 `transaction_id`/`start`/`end` as `extra_state_attributes` (added

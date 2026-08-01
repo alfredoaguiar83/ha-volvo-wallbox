@@ -12,7 +12,7 @@ entity-description-based platforms.
   with uv-managed Python 3.13 (`~/.local/bin/uv`). Recreate with:
   `uv venv .venv --python 3.13 --seed && uv pip install -p .venv/bin/python -r requirements_test.txt`
 - Run tests from the repo root: `.venv/bin/python -m pytest tests -v`
-  (51 tests; all must stay green). `pytest.ini` sets `asyncio_mode = auto` —
+  (53 tests; all must stay green). `pytest.ini` sets `asyncio_mode = auto` —
   do not change it, and tests need no `@pytest.mark.asyncio` markers.
 - No linter is configured yet (see roadmap). Match the existing style.
 - Reference implementation: the HA core `volvo` integration (same
@@ -31,9 +31,11 @@ entity-description-based platforms.
   semantically-annotated version (units, quirks, code mapping) — verify
   against both before changing any endpoint call.
 - `coordinator.py` — `WallboxData` + pure derivation functions
-  (`find_current_session`, `find_last_completed_session`, `energy_since`) +
-  `WallboxCoordinator` (fetches state + sessions since Jan 1 local, derives
-  today/month/year). `type VolvoWallboxConfigEntry = ConfigEntry[WallboxCoordinator]`;
+  (`find_current_session`, `find_last_completed_session`,
+  `energy_since(sessions, cutoff, now)` — attributes by session **end**,
+  not start; see `docs/API.md`) + `WallboxCoordinator` (fetches state +
+  sessions since Jan 1 local, derives today/month/year).
+  `type VolvoWallboxConfigEntry = ConfigEntry[WallboxCoordinator]`;
   `entry.runtime_data` is the coordinator.
 - `entity.py` — base entity: `unique_id = f"{wallbox_id}_{key}"`,
   `translation_key = key`, one device per wallbox.

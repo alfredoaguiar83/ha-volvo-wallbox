@@ -36,6 +36,13 @@ whole-branch code review; the full review history lived in the (git-ignored)
   value with no further change). Every user upgrading past this fix will
   see all energy sensors and Energy-dashboard history drop by 1000x — worth
   a callout in the next release notes.
+- ~~Overnight sessions dropped from daily/monthly/yearly totals~~ — resolved
+  2026-08-01: a user's `energy_today` sat flat at 0.00 kWh across two full
+  days despite a real 3.71 kWh session; `energy_since` filtered by session
+  `start`, so a session starting the day before it closed fell out of both
+  days' cutoffs (started before today's, but the "yesterday" total had
+  already moved on by the time the session closed). Now filters by `end`
+  (or `now` for still-open sessions) instead — see `docs/API.md`.
 - **OAuth grant duration** — if periodic re-login prompts appear on a
   published app, document the observed cadence in the README.
 - **Charging power sensor?** — with per-poll session energy deltas, an
