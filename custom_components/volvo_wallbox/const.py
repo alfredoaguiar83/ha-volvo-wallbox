@@ -8,8 +8,8 @@ DOMAIN = "volvo_wallbox"
 PLATFORMS = [Platform.BUTTON, Platform.NUMBER, Platform.SENSOR]
 
 API_BASE_URL = "https://api.volvocars.com/energy-device/v1"
-AUTHORIZE_URL = "https://volvoid.eu.volvocars.com/as/authorization.oauth2"
-TOKEN_URL = "https://volvoid.eu.volvocars.com/as/token.oauth2"
+AUTHORIZE_URL = "https://auth.volvocars.com/realms/volvocars/protocol/openid-connect/auth"
+TOKEN_URL = "https://auth.volvocars.com/realms/volvocars/protocol/openid-connect/token"
 
 # Energy Device API scopes; the API application on
 # https://developer.volvocars.com/ must have these granted.
